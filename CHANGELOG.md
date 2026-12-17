@@ -1,5 +1,12 @@
 # Changelog
 
+## Version v2.2.70 (2026-12-17)
+
+- Bump version to v2.2.70
+- Add v2.2.70 changes to the What's new tab
+- Move smart paste to Ctrl+Alt+P
+- Update CHANGELOG.md for v2.2.69
+
 ## Version v2.2.69 (2026-11-24)
 
 - Detect version bumps anywhere in a multi-commit push
