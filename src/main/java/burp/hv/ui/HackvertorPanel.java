@@ -449,12 +449,13 @@ public class HackvertorPanel extends JPanel {
         inputArea.getActionMap().put("smartDecode", smartDecodeAction);
 
         SmartPasteAction smartPasteAction = new SmartPasteAction(this.inputArea);
-        inputArea.getInputMap().put(KeyStroke.getKeyStroke("control shift V"), "smartPaste");
-        inputArea.getInputMap().put(KeyStroke.getKeyStroke("meta shift V"), "smartPaste");
+        String smartPasteKey = HotkeyModifier.key("P", "E");
+        inputArea.getInputMap().put(HotkeyModifier.keyStroke(smartPasteKey), "smartPaste");
+        inputArea.getInputMap().put(HotkeyModifier.metaKeyStroke(smartPasteKey), "smartPaste");
         inputArea.getActionMap().put("smartPaste", smartPasteAction);
 
         final JButton smartPaste = new JButton("Smart Paste");
-        smartPaste.setToolTipText("Partial smart decode the clipboard and paste it at the caret (Ctrl+Shift+V)");
+        smartPaste.setToolTipText("Partial smart decode the clipboard and paste it at the caret (" + HotkeyModifier.combo("P", "E") + ")");
         smartPaste.addActionListener(smartPasteAction);
 
         inputArea.getInputMap().put(HotkeyModifier.keyStroke("F"), "findTag");

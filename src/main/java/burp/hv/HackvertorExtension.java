@@ -256,7 +256,7 @@ public class HackvertorExtension implements BurpExtension, IBurpExtender, ITab, 
                 generateTagActionListener(event, tagObj).actionPerformed(null);
             }),
             new HotkeyDefinition("Smart decode", HotkeyModifier.combo("D"), createSmartDecodeHandler()),
-            new HotkeyDefinition("Smart paste", "Ctrl+Shift+V", createSmartPasteHandler()),
+            new HotkeyDefinition("Smart paste", HotkeyModifier.combo("P", "E"), createSmartPasteHandler()),
             new HotkeyDefinition("Multi Encoder", HotkeyModifier.combo("M"), createMultiEncoderHandler(montoyaApi)),
             burp.hasCapability(Burp.Capability.REGISTER_HOTKEY_IN_ALL_CONTEXTS)
                 ? HotkeyDefinition.forAllContexts("New custom tag", HotkeyModifier.combo("N"), event -> CustomTags.showCreateEditTagDialog(false, null))

@@ -52,8 +52,15 @@ public class HotkeyModifier {
      * Used where the Ctrl+Shift form would collide with an existing Ctrl+Shift hotkey.
      */
     public static String combo(String key, String keyWhenCtrlShift) {
-        String modifier = get();
-        return modifier + "+" + (modifier.equals(CTRL_SHIFT) ? keyWhenCtrlShift : key);
+        return get() + "+" + key(key, keyWhenCtrlShift);
+    }
+
+    /**
+     * The key to use with the configured modifier, swapping in an alternative when the modifier is
+     * Ctrl+Shift so it doesn't collide with an existing Ctrl+Shift hotkey.
+     */
+    public static String key(String key, String keyWhenCtrlShift) {
+        return get().equals(CTRL_SHIFT) ? keyWhenCtrlShift : key;
     }
 
     /**
@@ -61,6 +68,13 @@ public class HotkeyModifier {
      */
     public static KeyStroke keyStroke(String key) {
         return KeyStroke.getKeyStroke(swingModifier() + " " + key);
+    }
+
+    /**
+     * Swing key stroke for a key using Cmd in place of Ctrl, e.g. Cmd+Alt+D on macOS.
+     */
+    public static KeyStroke metaKeyStroke(String key) {
+        return KeyStroke.getKeyStroke(swingModifier().replace("control", "meta") + " " + key);
     }
 
     private static String swingModifier() {
