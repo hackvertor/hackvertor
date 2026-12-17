@@ -23,6 +23,11 @@ public class WhatsNewPanel extends JPanel {
     }
 
     private static final List<Feature> FEATURES = List.of(
+            new Feature("New smart paste shortcut", "v2.2.70",
+                    "Burp now uses Ctrl+Shift+V (Cmd+Shift+V on macOS) itself, so smart paste has moved to "
+                            + "<em>Ctrl+Alt+P</em> (<em>Cmd+Alt+P</em> on macOS). It follows the modifier you choose "
+                            + "under <em>Hackvertor &rarr; Settings &rarr; Hotkeys</em>, and becomes "
+                            + "<em>Ctrl+Shift+E</em> if you pick Ctrl+Shift."),
             new Feature("Tag execution key protection", "v2.2.69",
                     "If tags fail to convert, for example because Burp Scanner mutated them, Hackvertor now redacts "
                             + "your tag execution key before the request is sent so it can never leak to the target. "
