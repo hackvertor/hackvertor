@@ -23,6 +23,11 @@ public class WhatsNewPanel extends JPanel {
     }
 
     private static final List<Feature> FEATURES = List.of(
+            new Feature("Multi Encoder payloads in Intruder", "v2.2.71",
+                    "In the Multi Encoder's <em>Add tags</em> mode, click <em>Register Intruder payloads</em> to use "
+                            + "the tagged variants in Intruder. Choose the <em>Extension-generated</em> payload type and "
+                            + "select <em>Hackvertor Multi Encoder</em>. Turn on <em>Allow tags in Intruder</em> so the "
+                            + "tags are converted when each request is sent."),
             new Feature("New smart paste shortcut", "v2.2.70",
                     "Burp now uses Ctrl+Shift+V (Cmd+Shift+V on macOS) itself, so smart paste has moved to "
                             + "<em>Ctrl+Alt+P</em> (<em>Cmd+Alt+P</em> on macOS). It follows the modifier you choose "
