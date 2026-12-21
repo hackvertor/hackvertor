@@ -59,6 +59,24 @@ public class HotkeyModifierTest {
     }
 
     @Test
+    void picksTheAlternativeKeyOnlyForCtrlShift() throws Exception {
+        assertEquals("P", HotkeyModifier.key("P", "E"));
+        setModifier("Ctrl+Shift+Alt");
+        assertEquals("P", HotkeyModifier.key("P", "E"));
+        setModifier("Ctrl+Shift");
+        assertEquals("E", HotkeyModifier.key("P", "E"));
+    }
+
+    @Test
+    void metaKeyStrokeSwapsCtrlForCmd() throws Exception {
+        assertEquals(KeyStroke.getKeyStroke("meta alt P"), HotkeyModifier.metaKeyStroke("P"));
+        setModifier("Ctrl+Shift");
+        assertEquals(KeyStroke.getKeyStroke("meta shift P"), HotkeyModifier.metaKeyStroke("P"));
+        setModifier("Ctrl+Shift+Alt");
+        assertEquals(KeyStroke.getKeyStroke("meta shift alt P"), HotkeyModifier.metaKeyStroke("P"));
+    }
+
+    @Test
     void fallsBackToCtrlAltForUnknownValue() throws Exception {
         setModifier("Meta+Alt");
         assertEquals("Ctrl+Alt", HotkeyModifier.get());
