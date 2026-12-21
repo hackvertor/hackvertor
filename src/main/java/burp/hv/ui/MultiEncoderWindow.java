@@ -9,6 +9,7 @@ import burp.api.montoya.intruder.HttpRequestTemplate;
 import burp.api.montoya.ui.contextmenu.MessageEditorHttpRequestResponse;
 import burp.hv.Convertors;
 import burp.hv.HackvertorExtension;
+import burp.hv.MultiEncoderPayloadProvider;
 import burp.hv.tags.Tag;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -62,6 +63,7 @@ public class MultiEncoderWindow {
     private String lastPreviewContent = "";
     private JWindow window;
     private JComboBox<String> modeComboBox;
+    private JButton registerIntruderPayloadsButton;
     private JTabbedPane layerTabbedPane;
     private int layerCounter = 1;
     private JLabel statusLabel;
@@ -286,7 +288,10 @@ public class MultiEncoderWindow {
             String[] modes = {"Convert", "Add tags"};
             modeComboBox = new JComboBox<>(modes);
             modeComboBox.setSelectedItem("Convert");
-            modeComboBox.addActionListener(e -> updatePreview());
+            modeComboBox.addActionListener(e -> {
+                updateRegisterIntruderPayloadsButton();
+                updatePreview();
+            });
             montoyaApi.userInterface().applyThemeToComponent(modeComboBox);
 
             JButton previewButton = new JButton("Update Preview");
@@ -316,8 +321,15 @@ public class MultiEncoderWindow {
             copyButton.addActionListener(e -> copyToClipboard());
             montoyaApi.userInterface().applyThemeToComponent(copyButton);
 
+            registerIntruderPayloadsButton = new JButton("Register Intruder payloads");
+            registerIntruderPayloadsButton.setToolTipText("Register the tagged variants as an Intruder \"Extension-generated\" payload set named \"" + MultiEncoderPayloadProvider.DISPLAY_NAME + "\"");
+            registerIntruderPayloadsButton.addActionListener(e -> registerIntruderPayloads());
+            montoyaApi.userInterface().applyThemeToComponent(registerIntruderPayloadsButton);
+            updateRegisterIntruderPayloadsButton();
+
             buttonPanel.add(clearButton);
             buttonPanel.add(copyButton);
+            buttonPanel.add(registerIntruderPayloadsButton);
             buttonPanel.add(new JSeparator(SwingConstants.VERTICAL));
             buttonPanel.add(modeLabel);
             buttonPanel.add(modeComboBox);
@@ -760,26 +772,31 @@ public class MultiEncoderWindow {
         return summary.toString();
     }
 
+    private ArrayList<String> getFilteredVariants(boolean shouldConvert) {
+        ArrayList<String> taggedVariants = generateAllVariants(selectedText, false);
+        ArrayList<String> resultVariants = shouldConvert ? generateAllVariants(selectedText, true) : taggedVariants;
+        String filterText = previewSearchField.getText().toLowerCase();
+
+        if (filterText.isEmpty()) {
+            return new ArrayList<>(resultVariants);
+        }
+        ArrayList<String> filtered = new ArrayList<>();
+        for (int i = 0; i < taggedVariants.size(); i++) {
+            if (taggedVariants.get(i).toLowerCase().contains(filterText)) {
+                filtered.add(resultVariants.get(i));
+            }
+        }
+        return filtered;
+    }
+
     private void copyToClipboard() {
         ArrayList<ArrayList<Tag>> allLayerTags = getAllLayerTags();
         if (allLayerTags.isEmpty()) {
             return;
         }
         boolean shouldConvert = "Convert".equals(modeComboBox.getSelectedItem());
-        ArrayList<String> taggedVariants = generateAllVariants(selectedText, false);
-        ArrayList<String> resultVariants = generateAllVariants(selectedText, shouldConvert);
         String filterText = previewSearchField.getText().toLowerCase();
-
-        ArrayList<String> variantsToCopy = new ArrayList<>();
-        if (filterText.isEmpty()) {
-            variantsToCopy.addAll(resultVariants);
-        } else {
-            for (int i = 0; i < taggedVariants.size(); i++) {
-                if (taggedVariants.get(i).toLowerCase().contains(filterText)) {
-                    variantsToCopy.add(resultVariants.get(i));
-                }
-            }
-        }
+        ArrayList<String> variantsToCopy = getFilteredVariants(shouldConvert);
 
         if (variantsToCopy.isEmpty()) {
             showWarningMessage("No variants match the filter.");
@@ -799,6 +816,52 @@ public class MultiEncoderWindow {
             showInfoMessage("Copied " + variantsToCopy.size() + " filtered variant(s).");
         } else {
             showInfoMessage("Copied " + variantsToCopy.size() + " variant(s).");
+        }
+    }
+
+    private void updateRegisterIntruderPayloadsButton() {
+        if (registerIntruderPayloadsButton != null) {
+            registerIntruderPayloadsButton.setEnabled("Add tags".equals(modeComboBox.getSelectedItem()));
+        }
+    }
+
+    private void registerIntruderPayloads() {
+        if (getAllLayerTags().isEmpty()) {
+            showWarningMessage("Please select at least one tag before registering Intruder payloads.");
+            return;
+        }
+
+        int totalVariants = calculateTotalVariants();
+        if (totalVariants > MAX_VARIANTS_TOTAL) {
+            showErrorMessage("Too many variants (" + totalVariants + "+). Maximum allowed is " + MAX_VARIANTS_TOTAL + ".");
+            return;
+        }
+
+        ArrayList<String> variants = getFilteredVariants(false);
+        if (variants.isEmpty()) {
+            showWarningMessage("No variants match the filter.");
+            return;
+        }
+
+        try {
+            MultiEncoderPayloadProvider.setPayloads(montoyaApi, variants);
+        } catch (Exception e) {
+            showErrorMessage("Failed to register Intruder payloads: " + e.getMessage());
+            return;
+        }
+
+        boolean tagsInIntruder;
+        try {
+            tagsInIntruder = HackvertorExtension.generalSettings.getBoolean("tagsInIntruder");
+        } catch (Exception e) {
+            tagsInIntruder = false;
+        }
+
+        String registered = "Registered " + variants.size() + " payload(s) as '" + MultiEncoderPayloadProvider.DISPLAY_NAME + "' in Intruder";
+        if (tagsInIntruder) {
+            showInfoMessage(registered + ".");
+        } else {
+            showWarningMessage(registered + ", but \"Allow tags in Intruder\" is disabled so tags won't be converted.");
         }
     }
 
