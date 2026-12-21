@@ -1,5 +1,14 @@
 # Changelog
 
+## Version v2.2.70 (2026-12-21)
+
+- Merge pull request #50 from hackvertor/master
+- Update CHANGELOG.md for v2.2.70
+- Bump version to v2.2.70
+- Add v2.2.70 changes to the What's new tab
+- Move smart paste to Ctrl+Alt+P
+- Update BappManifest.bmf
+
 ## Version v2.2.70 (2026-12-17)
 
 - Bump version to v2.2.70
